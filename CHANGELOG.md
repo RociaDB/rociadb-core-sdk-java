@@ -5,7 +5,7 @@ policy shared by every RociaDB SDK: `MAJOR.MINOR` is a feature set defined in
 [`rociadb-sdks`](https://github.com/RociaDB/rociadb-sdks/blob/main/VERSIONING.md),
 `PATCH` carries fixes only.
 
-## 2.0.0 — Unreleased
+## 2.0.0 — 2026-12-02
 
 The first release of the Java SDK, implementing the 2.0 feature set against the
 contract of rocia-db 1.0.0.
