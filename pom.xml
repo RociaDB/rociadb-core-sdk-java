@@ -20,9 +20,20 @@
     </license>
   </licenses>
 
+  <!-- Maven Central requires at least one developer entry. -->
+  <developers>
+    <developer>
+      <name>RociaDB</name>
+      <organization>RociaDB</organization>
+      <organizationUrl>https://github.com/RociaDB</organizationUrl>
+    </developer>
+  </developers>
+
   <scm>
     <url>https://github.com/RociaDB/rociadb-core-sdk-java</url>
     <connection>scm:git:https://github.com/RociaDB/rociadb-core-sdk-java.git</connection>
+    <developerConnection>scm:git:git@github.com:RociaDB/rociadb-core-sdk-java.git</developerConnection>
+    <tag>HEAD</tag>
   </scm>
 
   <properties>
@@ -160,4 +171,58 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- `mvn -Prelease deploy` publishes to Maven Central through the Central
+         Portal: it attaches the Javadoc jar, signs every artifact with GPG and
+         uploads the bundle. It needs a `central` server entry in
+         ~/.m2/settings.xml holding a Portal user token, and a GPG secret key
+         (MAVEN_GPG_PASSPHRASE for its passphrase). Publication is manual
+         (autoPublish false): the deployment waits, validated, in the Portal
+         until someone presses Publish — a release cannot be undone. -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>3.2.8</version>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <phase>verify</phase>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+            <extensions>true</extensions>
+            <configuration>
+              <publishingServerId>central</publishingServerId>
+              <autoPublish>false</autoPublish>
+              <waitUntil>validated</waitUntil>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>
