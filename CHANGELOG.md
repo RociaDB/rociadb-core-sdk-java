@@ -5,6 +5,16 @@ policy shared by every RociaDB SDK: `MAJOR.MINOR` is a feature set defined in
 [`rociadb-sdks`](https://github.com/RociaDB/rociadb-sdks/blob/main/VERSIONING.md),
 `PATCH` carries fixes only.
 
+## 2.0.1 — Unreleased
+
+### Fixed
+
+- The Maven coordinates are now `io.github.rociadb:rociadb-sdk`, a namespace
+  Maven Central can verify through the RociaDB GitHub organisation. The
+  2.0.0 coordinates, `io.rociadb:rociadb-sdk`, were never published to Maven
+  Central. Depend on `io.github.rociadb:rociadb-sdk:2.0.1`; the Java package
+  stays `io.rociadb.sdk`, so no code changes.
+
 ## 2.0.0 — 2026-12-02
 
 The first release of the Java SDK, implementing the 2.0 feature set against the

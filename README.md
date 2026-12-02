@@ -36,13 +36,13 @@ Java **21** or newer.
 
 ```xml
 <dependency>
-  <groupId>io.rociadb</groupId>
+  <groupId>io.github.rociadb</groupId>
   <artifactId>rociadb-sdk</artifactId>
-  <version>2.0.0</version>
+  <version>2.0.1</version>
 </dependency>
 ```
 
-Gradle: `implementation("io.rociadb:rociadb-sdk:2.0.0")`.
+Gradle: `implementation("io.github.rociadb:rociadb-sdk:2.0.1")`.
 
 The runtime dependencies are gRPC Java (with its shaded Netty transport, so no
 native library is needed), protobuf-java and Jackson. Nothing else has to be
