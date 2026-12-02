@@ -1,0 +1,62 @@
+name: CI
+
+# `push` is scoped to `main` so a pull-request push does not run everything twice.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on a pull request, never on `main`: the release tag names
+# a merge commit whose green run must not be cancelled by the next push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+# Every job runs on a GitHub-hosted runner. This repository is public and accepts
+# forks, and `mvn verify` executes repository code (the tests, the protobuf
+# plugin): on a persistent self-hosted runner that would be arbitrary code
+# execution on the organisation's hardware. Nothing here needs one — protoc and
+# the gRPC plugin are downloaded by the Maven build itself.
+jobs:
+  build:
+    name: Build and test (Java ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 21 is the floor (maven.compiler.release); 25 is the newest LTS.
+        java: ["21", "25"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - run: mvn -B verify
+
+  javadoc:
+    name: Javadoc
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # failOnWarnings is set in pom.xml: a broken reference fails the build.
+      - run: mvn -B compile javadoc:javadoc
+
+  proto-contract:
+    name: Proto contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-proto.sh
