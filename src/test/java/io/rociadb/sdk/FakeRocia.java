@@ -148,6 +148,43 @@ final class FakeRocia implements AutoCloseable {
         AtomicInteger current = inFlight.computeIfAbsent(rpc, k -> new AtomicInteger());
         int now = current.incrementAndGet();
         maxInFlight.computeIfAbsent(rpc, k -> new AtomicInteger()).accumulateAndGet(now, Math::max);
+        // The call stops counting as in flight before its answer is sent: once the client has the
+        // answer it may start the next call, and that one must not be counted alongside this one.
+        boolean[] counted = {true};
+        StreamObserver<R> answer = new StreamObserver<>() {
+            private void leave() {
+                if (counted[0]) {
+                    counted[0] = false;
+                    current.decrementAndGet();
+                }
+            }
+
+            @Override
+            public void onNext(R value) {
+                leave();
+                out.onNext(value);
+            }
+
+            @Override
+            public void onError(Throwable t) {
+                leave();
+                out.onError(t);
+            }
+
+            @Override
+            public void onCompleted() {
+                leave();
+                out.onCompleted();
+            }
+        };
+        handleCounted(rpc, request, answer, body, header);
+        if (counted[0]) {
+            current.decrementAndGet();
+        }
+    }
+
+    private <Q extends Message, R> void handleCounted(
+            String rpc, Q request, StreamObserver<R> out, Function<Q, R> body, String header) {
         try {
             Set<String> accepted = acceptedHeaders;
             if (accepted != null && (header == null || !accepted.contains(header))) {
@@ -169,8 +206,6 @@ final class FakeRocia implements AutoCloseable {
             out.onError(e);
         } catch (InterruptedException e) {
             out.onError(Status.CANCELLED.asRuntimeException());
-        } finally {
-            current.decrementAndGet();
         }
     }
 
